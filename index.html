@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenangan SMPN 2 JETIS - Angkatan 35 (Kelas E)</title>
+  
+  <!-- Font Google -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDK (Database Realtime) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* VARIABLES TEMA TERANG */
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --badge-bg: #e0e7ff;
+      --shadow: rgba(0, 0, 0, 0.05);
+      --modal-bg: rgba(15, 23, 42, 0.85);
+      --input-bg: #ffffff;
+    }
+
+    /* VARIABLES TEMA GELAP */
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --badge-bg: #1e1b4b;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --modal-bg: rgba(0, 0, 0, 0.9);
+      --input-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* BAR TOMBOL TOP */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 20px 0 0;
+    }
+
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+    }
+
+    /* Header Section */
+    header {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--primary);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    /* Pesan Section */
+    .note-section {
+      background: var(--card-bg);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 20px var(--shadow);
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .note-section h2 {
+      margin-bottom: 10px;
+      font-size: 1.35rem;
+    }
+
+    .note-section p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* Galeri Section Per Kelas */
+    .class-gallery {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 20px var(--shadow);
+      margin-bottom: 35px;
+    }
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .gallery-header h2 {
+      font-size: 1.35rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .class-tag {
+      background: var(--primary);
+      color: white;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    /* Navigasi Slider */
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .slider-container {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .slider-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      flex: 0 0 280px;
+      scroll-snap-align: start;
+      background: var(--bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover .zoom-hint {
+      opacity: 1;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    .card-body h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .card-body p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* SECTION KOMENTAR */
+    .comments-section {
+      background: var(--card-bg);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 20px var(--shadow);
+      margin-top: 40px;
+    }
+
+    .comments-section h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+    }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .comment-form input, 
+    .comment-form textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background-color: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .comment-form input:focus, 
+    .comment-form textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .comment-form button {
+      align-self: flex-start;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .comment-form button:hover {
+      background: var(--primary-hover);
+    }
+
+    /* LIST KOMENTAR */
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comment-item {
+      background: var(--bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    .comment-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .comment-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    /* MODAL LIGHTBOX */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--modal-bg);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 80vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .modal-caption {
+      position: absolute;
+      bottom: 30px;
+      color: white;
+      text-align: center;
+      font-size: 1.1rem;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 8px 20px;
+      border-radius: 20px;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 35px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.7rem; }
+      .card { flex: 0 0 82%; }
+      .comment-form button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- BAR TOP -->
+    <div class="top-bar">
+      <button class="theme-toggle-btn" id="themeToggleBtn">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Mode Gelap</span>
+      </button>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+      <h1>SMPN 2 JETIS - Angkatan 35</h1>
+      <span class="badge">Perjalanan Kelas E (7E • 8E • 9E)</span>
+      <p>Kumpulan kenangan dan momen terbaik dari awal masuk hingga perpisahan</p>
+    </header>
+
+    <!-- PESAN KHUSUS -->
+    <section class="note-section">
+      <h2>Catatan Perjalanan</h2>
+      <p>
+        "Setiap fase punya ceritanya sendiri. Dari awal kenalan di 7E, seru-seruan di 8E, sampai perjuangan lulus bersama di 9E!"
+      </p>
+    </section>
+
+    <!-- SLIDE 1: KELAS 7E -->
+    <section class="class-gallery">
+      <div class="gallery-header">
+        <h2><span class="class-tag">Fase 1</span> Kenangan Kelas 7E</h2>
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="scrollSlider('slider7E', -300)">&#10094;</button>
+          <button class="nav-btn" onclick="scrollSlider('slider7E', 300)">&#10095;</button>
+        </div>
+      </div>
+      <div class="slider-container" id="slider7E">
+        <div class="card" onclick="openLightbox('image/IMG-6.jpg', 'Masa MPLS & Kebersamaan')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-6.jpg" />
+          </div>
+          <div class="card-body">
+            <h3>Masa MPLS & Kebersamaan</h3>
+            <p>Momen seru saat awal jadi siswa baru SMPN 2 JETIS.</p>
+          </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-1.jpg', 'Makan bersama')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-1.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Makan bersama</h3>
+          <p>Makan bersama sama guru tercinta.</p>
+        </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-2.jpg', 'Makan bersama #2')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-2.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Makan bersama #2</h3>
+          <p>Makan bersama sama guru tercinta.</p>
+        </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-3.jpg', 'Makan bersama #3')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-3.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Makan bersama #3</h3>
+          <p>Makan bersama di kelas baru.</p>
+        </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-4.jpg', 'Classmeet 7E')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-4.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Classmeet 7E</h3>
+          <p>Event seru di SMPN 2 JETIS</p>
+        </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-5.jpg', 'Classmeet 7E #2')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-5.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Classmeet 7E #2</h3>
+          <p>Event seru di SMPN 2 JETIS</p>
+        </div>
+        </div>
+        <div class="card" onclick="openLightbox('image/IMG-8.jpg', 'Isra' Mi'raj 7E')">
+          <div class="card-img-wrapper">
+            <span class="zoom-hint">🔍 Klik</span>
+            <img src="image/IMG-8.jpg">
+          </div>
+        <div class="card-body">
+          <h3>Isra' Mi'raj 7E</h3>
+          <p>No caption</p>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: KELAS 8E -->
+    <section class="class-gallery">
+      <div class="gallery-header">
+        <h2><span class="class-tag">Fase 2</span> Kenangan Kelas 8E</h2>
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="scrollSlider('slider8E', -300)">&#10094;</button>
+          <button class="nav-btn" onclick="scrollSlider('slider8E', 300)">&#10095;</button>
+        </div>
+      </div>
+      <div class="slider-container" id="slider8E">
+        <div class="card">
+          <div class="card-img-wrapper">
+            <h1>Coming soon</h1>
+          </div>
+          <div class="card-body">
+            <h3>Coming soon</h3>
+            <p>No caption</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: KELAS 9E -->
+    <section class="class-gallery">
+      <div class="gallery-header">
+        <h2><span class="class-tag">Fase 3</span> Kenangan Kelas 9E</h2>
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="scrollSlider('slider9E', -300)">&#10094;</button>
+          <button class="nav-btn" onclick="scrollSlider('slider9E', 300)">&#10095;</button>
+        </div>
+      </div>
+      <div class="slider-container" id="slider9E">
+        <div class="card">
+          <div class="card-img-wrapper">
+            <h1>Coming soon</h1>
+          </div>
+          <div class="card-body">
+            <h3>Coming Soon</h3>
+            <p>No caption</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN KOMENTAR -->
+    <section class="comments-section">
+      <h2>💬 Pesan & Kesan Teman-teman</h2>
+      
+      <!-- Form Input Komentar -->
+      <form class="comment-form" id="commentForm">
+        <input type="text" id="authorName" placeholder="Nama / Panggilan kamu..." required />
+        <textarea id="commentMsg" rows="3" placeholder="Tulis pesan, kesan, atau kenangan kamu di sini..." required></textarea>
+        <button type="submit" id="submitBtn">Kirim Komentar</button>
+      </form>
+
+      <!-- Tempat Menampilkan List Komentar -->
+      <div class="comments-list" id="commentsList">
+        <p style="color: var(--muted); font-size: 0.9rem;">Memuat komentar...</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>&copy; 2026 SMPN 2 JETIS — Angkatan 35 (Kelas E)</p>
+    </footer>
+
+  </d>
+
+  <!-- MODAL LIGHTBOX -->
+  <div id="lightboxModal" class="modal" onclick="closeLightbox()">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="modalImg" />
+    <div class="modal-caption" id="modalCaption"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KONFIGURASI FIREBASE DATABASE
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDx4Xmon994VzEUVjGntaElJJhsGSnyzK8",
+      authDomain: "e-36d2e.firebaseapp.com",
+      projectId: "e-36d2e",
+      storageBucket: "e-36d2e.firebasestorage.app",
+      messagingSenderId: "887232167402",
+      appId: "1:887232167402:web:de04ba42c5ba3ddd244693",
+      measurementId: "G-VC49XJF9BS"
+    };
+
+    // Inisialisasi Firebase
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    // ==========================================
+    // 2. FUNGSI KIRIM & BACA KOMENTAR REALTIME
+    // ==========================================
+    const commentForm = document.getElementById('commentForm');
+    const commentsList = document.getElementById('commentsList');
+
+    // Simpan komentar ke Firestore Database
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const author = document.getElementById('authorName').value.trim();
+      const text = document.getElementById('commentMsg').value.trim();
+
+      if (!author || !text) return;
+
+      try {
+        await db.collection('comments').add({
+          author: author,
+          text: text,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        commentForm.reset();
+      } catch (err) {
+        console.error("Gagal mengirim komentar: ", err);
+        alert("Gagal mengirim komentar. Pastikan Firestore Rules di console Firebase sudah diizinkan (allow read, write: if true;).");
+      }
+    });
+
+    // Menampilkan Komentar secara Realtime
+    db.collection('comments')
+      .orderBy('timestamp', 'desc')
+      .onSnapshot((snapshot) => {
+        commentsList.innerHTML = '';
+        
+        if (snapshot.empty) {
+          commentsList.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Belum ada komentar. Jadi yang pertama menulis pesan!</p>`;
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const time = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Baru saja';
+
+          const commentElement = document.createElement('div');
+          commentElement.className = 'comment-item';
+          commentElement.innerHTML = `
+            <div class="comment-header">
+              <span class="comment-author">${escapeHtml(data.author)}</span>
+              <span class="comment-date">${time}</span>
+            </div>
+            <div class="comment-text">${escapeHtml(data.text)}</div>
+          `;
+          commentsList.appendChild(commentElement);
+        });
+      }, (error) => {
+        console.error("Error fetching comments: ", error);
+        commentsList.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Gagal memuat database. Pastikan Firestore Database di Firebase Console sudah diaktifkan.</p>`;
+      });
+
+    // Keamanan input dari XSS
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    }
+
+    // ==========================================
+    // 3. FUNGSI FITUR UTAMA (SLIDER, TEMA, LIGHTBOX)
+    // ==========================================
+    function scrollSlider(sliderId, distance) {
+      const slider = document.getElementById(sliderId);
+      if (slider) slider.scrollBy({ left: distance, behavior: 'smooth' });
+    }
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const htmlElement = document.documentElement;
+
+    themeBtn.addEventListener('click', () => {
+      const currentTheme = htmlElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      htmlElement.setAttribute('data-theme', newTheme);
+
+      if (newTheme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Mode Terang';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = 'Mode Gelap';
+      }
+    });
+
+    function openLightbox(imgSrc, caption) {
+      const modal = document.getElementById('lightboxModal');
+      document.getElementById('modalImg').src = imgSrc;
+      document.getElementById('modalCaption').textContent = caption;
+      modal.style.display = 'flex';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
